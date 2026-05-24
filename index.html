@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>NovaChat AI</title>
+<meta name="description" content="NovaChat AI - دردشة ذكاء اصطناعي عامة تشبه ChatGPT.">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  direction:rtl;
+  font-family:Arial,Helvetica,sans-serif;
+  background:#050816;
+  color:#fff;
+}
+.app{
+  display:flex;
+  height:100vh;
+}
+.sidebar{
+  width:230px;
+  background:#000;
+  border-left:1px solid #222;
+  padding:10px;
+  display:flex;
+  flex-direction:column;
+}
+.logo{
+  font-size:18px;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+.logo span{color:#00e5ff;}
+.new-chat{
+  padding:8px;
+  border-radius:8px;
+  border:1px solid #333;
+  background:#050816;
+  color:#fff;
+  font-size:13px;
+  cursor:pointer;
+  margin-bottom:10px;
+}
+.new-chat:hover{background:#11172b;}
+.side-title{
+  font-size:11px;
+  color:#888;
+  margin:8px 0 4px;
+}
+.side-item{
+  font-size:12px;
+  padding:6px;
+  border-radius:6px;
+  cursor:pointer;
+  color:#ccc;
+}
+.side-item:hover{background:#11172b;}
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+}
+.header{
+  padding:10px;
+  border-bottom:1px solid #222;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.header-title{font-size:14px;color:#ddd;}
+.header-badge{font-size:11px;color:#00e5ff;}
+.chat-window{
+  flex:1;
+  padding:12px;
+  overflow-y:auto;
+}
+.message{
+  max-width:80%;
+  margin-bottom:10px;
+  padding:8px 10px;
+  border-radius:10px;
+  font-size:13px;
+  line-height:1.5;
+  position:relative;
+}
+.message.user{
+  margin-left:auto;
+  background:#0b2530;
+  border:1px solid #00e5ff66;
+}
+.message.bot{
+  margin-right:auto;
+  background:#11172b;
+  border:1px solid #555;
+}
+.label{font-size:10px;color:#aaa;margin-bottom:3px;}
+.time{font-size:9px;color:#777;position:absolute;bottom:3px;left:8px;}
+.input-area{
+  padding:10px;
+  border-top:1px solid #222;
+  display:flex;
+  gap:8px;
+}
+#userInput{
+  flex:1;
+  padding:8px;
+  border-radius:8px;
+  border:1px solid #333;
+  background:#000;
+  color:#fff;
+  font-size:13px;
+  outline:none;
+}
+#sendBtn{
+  padding:8px 14px;
+  border-radius:8px;
+  border:none;
+  cursor:pointer;
+  background:#00e5ff;
+  color:#000;
+  font-weight:bold;
+  font-size:13px;
+}
+#sendBtn:hover{filter:brightness(1.1);}
+.typing{font-size:11px;color:#90caf9;margin-bottom:6px;}
+.chat-window::-webkit-scrollbar{width:6px;}
+.chat-window::-webkit-scrollbar-thumb{background:#ffffff33;border-radius:10px;}
+@media(max-width:800px){.sidebar{display:none;}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="logo">Nova<span>Chat</span> AI</div>
+    <button class="new-chat" onclick="clearChat()">+ محادثة جديدة</button>
+    <div class="side-title">أمثلة</div>
+    <div class="side-item" onclick="quickAsk('اشرح لي مفهوم الذكاء الاصطناعي بشكل بسيط.')">اشرح لي مفهوم</div>
+    <div class="side-item" onclick="quickAsk('اعطني أفكار لمشاريع برمجة بسيطة.')">أفكار مشاريع</div>
+    <div class="side-title">ملاحظة</div>
+    <div class="side-item">هذه نسخة واجهة فقط، الردود منطق بسيط داخل الصفحة.</div>
+  </div>
+
+  <div class="main">
+    <div class="header">
+      <div class="header-title">NovaChat AI — دردشة ذكاء اصطناعي عامة</div>
+      <div class="header-badge">نسخة تجريبية</div>
+    </div>
+    <div id="chatWindow" class="chat-window"></div>
+    <div class="input-area">
+      <input id="userInput" placeholder="اكتب رسالتك هنا..." />
+      <button id="sendBtn">إرسال</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let typingEl=null;
+function addMessage(text,sender="bot"){
+  const chat=document.getElementById("chatWindow");
+  const msg=document.createElement("div");
+  msg.className="message "+(sender==="user"?"user":"bot");
+  const label=document.createElement("div");
+  label.className="label";
+  label.textContent=sender==="user"?"أنت":"NovaChat AI";
+  const content=document.createElement("div");
+  content.innerHTML=text.replace(/\\n/g,"<br>");
+  const time=document.createElement("div");
+  time.className="time";
+  const now=new Date();
+  time.textContent=now.getHours().toString().padStart(2,"0")+":"+
+                   now.getMinutes().toString().padStart(2,"0");
+  msg.appendChild(label);
+  msg.appendChild(content);
+  msg.appendChild(time);
+  chat.appendChild(msg);
+  chat.scrollTop=chat.scrollHeight;
+}
+function showTyping(){
+  if(typingEl) return;
+  const chat=document.getElementById("chatWindow");
+  typingEl=document.createElement("div");
+  typingEl.className="typing";
+  typingEl.textContent="NovaChat AI يكتب...";
+  chat.appendChild(typingEl);
+  chat.scrollTop=chat.scrollHeight;
+}
+function hideTyping(){
+  if(typingEl){typingEl.remove();typingEl=null;}
+}
+function generateReply(text){
+  const t=text.toLowerCase();
+  if(!text.trim()) return "اكتب رسالة عشان أقدر أرد عليك.";
+  if(t.includes("ذكاء")||t.includes("اصطناعي"))
+    return "الذكاء الاصطناعي هو برامج تحاول تفهم وتتعامل مع البيانات مثل الإنسان.";
+  if(t.includes("برمجة")||t.includes("كود"))
+    return "ابدأ بـ HTML و CSS و JavaScript، مثل هذا التطبيق.";
+  if(t.includes("سلام")||t.includes("هلا"))
+    return "هلا فيك 👋 تقدر تسألني عن أي شيء.";
+  return "استقبلت رسالتك: \""+text+"\".\nفي النسخة الحقيقية تقدر تربطني بسيرفر ذكاء اصطناعي.";
+}
+async function sendMessage(){
+  const input=document.getElementById("userInput");
+  const text=input.value.trim();
+  if(!text) return;
+  addMessage(text,"user");
+  input.value="";
+  showTyping();
+  setTimeout(()=>{
+    hideTyping();
+    const reply=generateReply(text);
+    addMessage(reply,"bot");
+  },500);
+}
+document.getElementById("sendBtn").onclick=sendMessage;
+document.getElementById("userInput").addEventListener("keydown",e=>{
+  if(e.key==="Enter") sendMessage();
+});
+function quickAsk(t){document.getElementById("userInput").value=t;sendMessage();}
+function clearChat(){document.getElementById("chatWindow").innerHTML="";addMessage("محادثة جديدة بدأت. اكتب سؤالك.","bot");}
+addMessage("مرحبًا 👋 هذه واجهة دردشة ذكاء اصطناعي عامة (مثل ChatGPT) تعمل بالكامل داخل المتصفح، جاهزة للنشر على GitHub Pages.","bot");
+</script>
+
+</body>
+</html>
